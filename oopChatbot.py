@@ -5,10 +5,9 @@
 # load_dotenv()
 
 
-
 # class ChatBot:
 #     def __init__(self):
-    
+
 #         self.llm = OpenAI(api_key=os.getenv("GROQ_API_KEY"), base_url=os.getenv("base_url"))
 
 
@@ -19,13 +18,13 @@
 #            }
 #         ]
 #         self.total_tokens = 0
-        
-        
+
+
 #     def bot(self,message):
 #         global total_tokens
 
 #         self.messages.append({"role": "user", "content": message})
-       
+
 #         response = self.llm.chat.completions.create(
 #            model="openai/gpt-oss-20b", messages=messages
 #          )
@@ -34,9 +33,6 @@
 #          self.messages.append({"role": "assistant", "content": response_text}),
 #          self.total_tokens += response.usage.total_tokens
 #          return response_text
-
-
-
 
 
 #         def chat(self):
@@ -48,11 +44,11 @@
 
 #                 bot_answer = self.bot(user_input)
 #                 print(bot_answer)
-                
+
 #         def report(self):
 #             for messsage in self.message:
 #                 print(messages)
-                
+
 #             print(f"total consumed tokens : {total_tokens}")
 
 
@@ -60,7 +56,7 @@
 #   bot=ChatBot()
 #   bot.chat()
 #   bot.report()
-   
+
 #     # Put your program's main logic here
 
 
@@ -91,10 +87,10 @@
 # # Model Pages & Usage: Exploring models such as Llama shows different versions, model cards, in-browser testing options, and usage guides using pipeline or AutoClasses (30:40-33:47).
 
 
-
 import os
 from dotenv import load_dotenv
 from openai import OpenAI
+import tiktoken
 
 load_dotenv()
 
@@ -112,8 +108,11 @@ class ChatBot:
             }
         ]
         self.total_tokens = 0
-        self.input_tokens=0
-        self.output_tokens=0
+        self.input_tokens = 0
+        self.output_tokens = 0
+        
+        
+        
 
     def bot(self, message):
         self.messages.append({"role": "user", "content": message})
@@ -125,31 +124,48 @@ class ChatBot:
 
         response_text = response.choices[0].message.content
         self.messages.append({"role": "assistant", "content": response_text})
-        
+
         self.total_tokens += response.usage.total_tokens
         self.input_tokens += response.usage.prompt_tokens
-        self.output_tokens+= response.usage.completion_tokens
+        self.output_tokens += response.usage.completion_tokens
         return response_text
+    
+    
+    
 
     def chat(self):
+
+        encoding = tiktoken.get_encoding("cl100k_base")
+
         while True:
             user_input = input("Ask something (type q to quit): ").strip()
+
             if user_input.lower() == "q":
                 print("Good luck!")
                 break
             if not user_input:
                 continue
-
+            # print(len(encoding.encode(user_input)))
+            print(encoding.encode(user_input))
+            token_count = len(encoding.encode(user_input))
+            if token_count > 10:
+                print("you have exceeded token limit,try a shorter one please")
+                continue
             print(self.bot(user_input))
+            
+            
+            
 
     def report(self):
         for msg in self.messages:
             print(f"{msg['role']}: {msg['content']}")
-            
-            
+
         print(f"Total consumed tokens: {self.total_tokens}")
-        
-        print(f"Total cost: ${(self.input_tokens * 0.05 + self.output_tokens * 0.08) / 1_000_000:.6f}")
+
+        print(
+            f"Total cost: ${(self.input_tokens * 0.05 + self.output_tokens * 0.08) / 1_000_000:.6f}"
+        )
+
 
 def main():
     bot = ChatBot()
